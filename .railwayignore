@@ -1,0 +1,28 @@
+# .railwayignore
+# --------------
+# This file lists directories and files that should NOT be uploaded to Railway 
+# during the build and deployment process. Ignoring unnecessary files makes 
+# builds faster and keeps credentials secure.
+
+# Ignore git repository history and logs
+.git
+.gitignore
+
+# Ignore local Python virtual environment folders
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Ignore local environment keys to prevent accidental leaks
+.env
+.env.example
+
+# Ignore local testing scripts and conversation history directories
+scratch/
+brain/
+.gemini/
+README.md
+walkthrough.md
+implementation_plan.md
+task.md

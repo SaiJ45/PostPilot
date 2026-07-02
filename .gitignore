@@ -1,0 +1,73 @@
+# Environment — NEVER commit these
+.env
+.env.local
+.env.production
+*.env
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+*.pyd
+.Python
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environment
+venv/
+env/
+ENV/
+.venv/
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+pipeline_runs.db
+
+# Generated files
+drafts/
+/tmp/
+*.jpg
+*.png
+*.jpeg
+# Exception: keep any images in docs/ folder
+!docs/*.png
+!docs/*.jpg
+
+# IDE and OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Railway
+.railway/
+
+# Node (if any frontend build tools added later)
+node_modules/
+.npm/
+
+# IDE, Scratch and Archives
+.history/
+.kiro/
+scratch/
+*.zip
+postpilot.zip
+*.bak

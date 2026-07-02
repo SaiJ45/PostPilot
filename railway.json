@@ -1,0 +1,15 @@
+{
+  "$schema": "https://railway.com/railway.schema.json",
+  "build": {
+    "builder": "NIXPACKS",
+    "description": "NIXPACKS is Railway's default open-source builder. It automatically detects Python projects, installs dependencies from requirements.txt, and configures the environment."
+  },
+  "deploy": {
+    "startCommand": "uvicorn api.main:app --host 0.0.0.0 --port $PORT",
+    "description_start": "Defines the command Railway will run to start the FastAPI server. It uses the PORT environment variable injected at runtime.",
+    "healthcheckPath": "/docs",
+    "description_health": "FastAPI auto-generates documentation at /docs. Railway checks this path to ensure the container is running and healthy before routing live traffic.",
+    "restartPolicyType": "ON_FAILURE",
+    "description_restart": "Tells Railway to automatically restart the service if it crashes (exits with a non-zero status code)."
+  }
+}
