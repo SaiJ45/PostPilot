@@ -36,8 +36,8 @@ drafts/
 *.png
 *.jpeg
 # Exception: keep any images in docs/ folder
-!docs/*.png
-!docs/*.jpg
+!docs/**/*.png
+!docs/**/*.jpg
 
 # IDE and OS
 .vscode/
