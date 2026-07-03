@@ -4,7 +4,25 @@
 > writes a LinkedIn post in your voice, and publishes it after your one-tap Discord approval.
 > Built with LangGraph, FastAPI, Groq, and LangSmith.
 
-![Pipeline](docs/pipeline.png)
+## 📸 Screenshots
+
+### Review — Approve, Edit, or Skip Posts
+![Review Tab](docs/screenshots/review-tab.png)
+
+### Custom Topic Research
+![Custom Topic](docs/screenshots/custom-topic.png)
+
+### Pipeline Status & Manual Trigger
+![Pipeline Tab](docs/screenshots/pipeline-tab.png)
+
+### Settings — LLM Providers & LinkedIn Connection
+![Settings Tab](docs/screenshots/settings-tab.png)
+
+### History — Post Performance Tracking
+![History Tab](docs/screenshots/history-tab.png)
+
+### Metrics — IR & NLP Evaluation
+![Metrics Tab](docs/screenshots/metrics-tab.png)
 
 ## ✨ What It Does
 
@@ -17,23 +35,28 @@ Every day at 9AM PostPilot:
 6. **Posts** to LinkedIn via official REST API after your approval
 
 ## 🏗️ Architecture
-Scheduler (9AM)
-│
-▼
-┌─────────────────────────────────────────────────────┐
-│                  LangGraph Pipeline                  │
-│                                                     │
-│  Research ──► Filter ──► Writer ──► Image ──► Review│
-│  Agent        Agent      Agent      Agent     Node  │
-│  (Tavily +    (Groq +    (Groq +    (Pexels)  │    │
-│   ArXiv)       IR eval)   NLP eval)            │    │
-└────────────────────────────────────────────────┼────┘
-│
-Discord Bot
-(Approve/Edit/Skip)
-│
-LinkedIn REST API
-(/rest/posts 202604)
+
+```
+                          Scheduler (9AM)
+                                │
+                                ▼
+┌───────────────────────────────────────────────────────────┐
+│                     LangGraph Pipeline                     │
+│                                                             │
+│   Research ──► Filter ──► Writer ──► Image ──► Review Node │
+│    Agent        Agent      Agent      Agent                │
+│   (Tavily +     (Groq +    (Groq +   (Pexels)               │
+│    ArXiv)        IR eval)  NLP eval)                        │
+└──────────────────────────────┬──────────────────────────────┘
+                                │
+                                ▼
+                          Discord Bot
+                    (Approve / Edit / Skip)
+                                │
+                                ▼
+                       LinkedIn REST API
+                          (/rest/posts)
+```
 
 ## 🛠️ Tech Stack
 
@@ -54,6 +77,8 @@ LinkedIn REST API
 | Scheduling | APScheduler | Daily 9AM trigger |
 
 ## 📁 Project Structure
+
+```
 postpilot/
 ├── agents/
 │   ├── research_agent.py      # Searches 50+ AI sources
@@ -72,19 +97,21 @@ postpilot/
 │   ├── observability.py       # Pipeline tracking + metrics
 │   └── evaluation.py          # IR + NLP evaluation metrics
 ├── pipeline/
-│   └── graph.py               # LangGraph StateGraph
+│   ├── graph.py                # LangGraph StateGraph
+│   └── state.py                 # PostState TypedDict (shared state schema)
 ├── api/
-│   ├── main.py                # FastAPI application
-│   ├── models.py              # Pydantic models
-│   └── database.py            # Supabase connection
+│   ├── main.py                 # FastAPI application
+│   ├── models.py                # Pydantic models
+│   └── database.py              # Supabase connection
 ├── frontend/
-│   ├── dashboard.html         # Self-contained review dashboard
-│   └── serve.py               # Local dev server
-├── scheduler.py               # Daily scheduler + entry point
+│   ├── dashboard.html          # Self-contained review dashboard
+│   └── serve.py                  # Local dev server
+├── scheduler.py                 # Daily scheduler + entry point
 ├── requirements.txt
-├── Procfile                   # Railway deployment
-├── runtime.txt                # Python version
-└── .env                       # Your secrets (never commit)
+├── Procfile                      # Railway deployment
+├── runtime.txt                   # Python version
+└── .env                          # Your secrets (never commit)
+```
 
 ## 🚀 Quick Start
 
@@ -122,7 +149,7 @@ pip install -r requirements.txt
 | LinkedIn App | linkedin.com/developers | Free |
 | LangSmith | smith.langchain.com | Free tier |
 
-Optional LLM Providers (fallbacks):
+Optional LLM providers (fallbacks):
 
 | Service | Where to Get | Notes |
 |---------|--------------|-------|
@@ -256,6 +283,8 @@ create table if not exists llm_metrics (
 );
 ```
 
+> 💡 For a public/self-hosted deployment, also consider enabling Row Level Security (RLS) on these tables — see Supabase's Security Advisor recommendations after setup.
+
 ### 5. Set Up Discord Bot
 
 1. Go to discord.com/developers/applications
@@ -263,19 +292,19 @@ create table if not exists llm_metrics (
 3. Bot tab → Reset Token → copy token
 4. Enable "Message Content Intent"
 5. OAuth2 → URL Generator:
-   Scopes: bot + applications.commands
-   Permissions: Send Messages, Attach Files, Embed Links
+   - Scopes: `bot` + `applications.commands`
+   - Permissions: Send Messages, Attach Files, Embed Links
 6. Copy URL → invite bot to your server
-7. Right click your #post-reviews channel → Copy Channel ID
+7. Right click your `#post-reviews` channel → Copy Channel ID
 
 ### 6. Set Up LinkedIn
 
 1. Go to linkedin.com/developers → New App
 2. Products tab → Request "Share on LinkedIn"
-3. Auth tab → Add redirect URL: http://localhost:8000/callback
-4. Start FastAPI: uvicorn api.main:app --reload --port 8000
-5. Open: http://localhost:8000/linkedin/login
-6. Authorize → copy token to .env
+3. Auth tab → Add redirect URL: `http://localhost:8000/callback`
+4. Start FastAPI: `uvicorn api.main:app --reload --port 8000`
+5. Open: `http://localhost:8000/linkedin/login`
+6. Authorize → copy token to `.env`
 
 ### 7. Run PostPilot
 
@@ -296,7 +325,7 @@ From the dashboard you can:
 - **Custom tab** — write a post with your own topic/content
 - **Review tab** — approve, edit, or skip pending posts
 - **History tab** — view all past posts and their status
-- **Metrics tab** — monitor pipeline performance and LLM usage
+- **Metrics tab** — monitor pipeline performance, agent evaluation scores (IR metrics, NLP metrics), and LLM usage
 - **Settings tab** — configure posting preferences
 
 #### Optional: Scheduled Daily Posts
@@ -316,7 +345,10 @@ python scheduler.py --test
 ## 🔄 Switching LLM Providers
 
 PostPilot uses a multi-provider fallback system. Providers are tried in order:
+
+```
 Groq (primary) → Gemini (fallback 1) → OpenRouter (fallback 2)
+```
 
 ### Using Only Groq (Default)
 
@@ -353,7 +385,7 @@ if os.getenv("OPENAI_API_KEY") and not self.provider:
     print("[INFO] LLMClient: Using OpenAI GPT-4o")
 ```
 
-And add `_openai_generate` method:
+And add an `_openai_generate` method:
 
 ```python
 async def _openai_generate(self, system_prompt: str, user_prompt: str) -> str:
@@ -392,7 +424,7 @@ if os.getenv("ANTHROPIC_API_KEY") and not self.provider:
     print("[INFO] LLMClient: Using Anthropic Claude")
 ```
 
-And add `_anthropic_generate` method:
+And add an `_anthropic_generate` method:
 
 ```python
 async def _anthropic_generate(self, system_prompt: str, user_prompt: str) -> str:
@@ -418,11 +450,11 @@ Change the model in `_openrouter_generate`:
 
 ```python
 # Free models you can use:
-"meta-llama/llama-3.3-70b-instruct:free"  # Default
-"google/gemini-2.0-flash-exp:free"         # Gemini via OpenRouter
+"meta-llama/llama-3.3-70b-instruct:free"    # Default
+"google/gemini-2.0-flash-exp:free"          # Gemini via OpenRouter
 "microsoft/phi-4-reasoning:free"            # Microsoft Phi-4
-"qwen/qwen3-235b-a22b:free"               # Qwen 235B
-"deepseek/deepseek-r1:free"               # DeepSeek R1
+"qwen/qwen3-235b-a22b:free"                 # Qwen 235B
+"deepseek/deepseek-r1:free"                 # DeepSeek R1
 ```
 
 ## 📊 Evaluation Metrics
@@ -476,11 +508,13 @@ docker-compose up
 # See docs/aws-deployment.md for full guide
 ```
 
+> ⚠️ **Before deploying publicly:** PostPilot ships with no authentication and permissive CORS by default (`allow_origins=["*"]` in `api/main.py`). This is fine for local/personal use, but if you deploy it to a public URL, anyone who finds that URL can trigger pipeline runs, read/write your Settings (including API keys), and approve/skip posts. Add an API key check or IP allowlist before deploying somewhere public-facing.
+
 ## 🔍 Observability
 
-* **LangSmith**: Full distributed tracing at smith.langchain.com
-* **Supabase**: Pipeline runs, agent metrics, LLM call history
-* **Dashboard**: http://localhost:3000/dashboard.html
+- **LangSmith**: Full distributed tracing at smith.langchain.com
+- **Supabase**: Pipeline runs, agent metrics, LLM call history
+- **Dashboard**: http://localhost:3000/dashboard.html
 
 ## 🔧 Customizing PostPilot
 
@@ -500,12 +534,7 @@ self.groq_model = "llama-3.3-70b-versatile"  # ← change this
 
 ### Changing the Post Style or Tone
 
-Edit `agents/writer_agent.py`. The system prompt that defines how posts are written is in the `generate()` method:
-
-```python
-# Look for the system_prompt variable — modify the tone, format,
-# word count, emoji usage, hashtag rules, etc.
-```
+Edit `agents/writer_agent.py`. The system prompt that defines how posts are written is in the `generate()` method — look for the `system_prompt` variable and modify the tone, format, word count, emoji usage, hashtag rules, etc.
 
 ### Changing Research Sources
 
@@ -541,8 +570,9 @@ Edit `tools/discord_bot.py` for button behavior (approve/edit/skip logic) and `t
 ### Adding a New Agent to the Pipeline
 
 1. Create a new file in `agents/` (e.g., `agents/my_agent.py`)
-2. Add a new node function in `pipeline/graph.py`
-3. Wire it into the `StateGraph` by adding an edge from the preceding node to your new node
+2. Add any new state keys your agent reads or writes to the `PostState` TypedDict in `pipeline/state.py` — **keys not declared here will be silently dropped by LangGraph between nodes**
+3. Add a new node function in `pipeline/graph.py`
+4. Wire it into the `StateGraph` by adding an edge from the preceding node to your new node
 
 ### Disabling Features
 
@@ -561,11 +591,9 @@ MIT License — see [LICENSE](LICENSE) file
 
 ## 👤 Built By
 
-Sai Jawalkar — AI Engineer building LangGraph agents and multi-agent systems
+**Sai Jawalkar** — AI Engineer building LangGraph agents and multi-agent systems
 
-* LinkedIn: [linkedin.com/in/sai-jawalkar-974901321](https://linkedin.com/in/sai-jawalkar-974901321)
-* GitHub: github.com/yourusername
+- LinkedIn: [linkedin.com/in/sai-jawalkar-974901321](https://linkedin.com/in/sai-jawalkar-974901321)
+- GitHub: github.com/SaiJ45
 
----
 
-PostPilot posts daily about AI. This README was written by a human.

@@ -26,4 +26,7 @@ class PostState(TypedDict):
     post_quality_issues: list
     why_will_perform: str
     post_tone: str
+    research_evaluation: dict
+    filter_evaluation: dict
+    writer_evaluation: dict
 
