@@ -4,7 +4,25 @@
 > writes a LinkedIn post in your voice, and publishes it after your one-tap Discord approval.
 > Built with LangGraph, FastAPI, Groq, and LangSmith.
 
-![Pipeline](docs/pipeline.png)
+## 📸 Screenshots
+
+### Review — Approve, Edit, or Skip Posts
+![Review Tab](docs/screenshots/review-tab.png)
+
+### Custom Topic Research
+![Custom Topic](docs/screenshots/custom-topic.png)
+
+### Pipeline Status & Manual Trigger
+![Pipeline Tab](docs/screenshots/pipeline-tab.png)
+
+### Settings — LLM Providers & LinkedIn Connection
+![Settings Tab](docs/screenshots/settings-tab.png)
+
+### History — Post Performance Tracking
+![History Tab](docs/screenshots/history-tab.png)
+
+### Metrics — IR & NLP Evaluation
+![Metrics Tab](docs/screenshots/metrics-tab.png)
 
 ## ✨ What It Does
 
@@ -17,23 +35,28 @@ Every day at 9AM PostPilot:
 6. **Posts** to LinkedIn via official REST API after your approval
 
 ## 🏗️ Architecture
-Scheduler (9AM)
-│
-▼
-┌─────────────────────────────────────────────────────┐
-│                  LangGraph Pipeline                  │
-│                                                     │
-│  Research ──► Filter ──► Writer ──► Image ──► Review│
-│  Agent        Agent      Agent      Agent     Node  │
-│  (Tavily +    (Groq +    (Groq +    (Pexels)  │    │
-│   ArXiv)       IR eval)   NLP eval)            │    │
-└────────────────────────────────────────────────┼────┘
-│
-Discord Bot
-(Approve/Edit/Skip)
-│
-LinkedIn REST API
-(/rest/posts 202604)
+
+```
+                          Scheduler (9AM)
+                                │
+                                ▼
+┌───────────────────────────────────────────────────────────┐
+│                     LangGraph Pipeline                     │
+│                                                             │
+│   Research ──► Filter ──► Writer ──► Image ──► Review Node │
+│    Agent        Agent      Agent      Agent                │
+│   (Tavily +     (Groq +    (Groq +   (Pexels)               │
+│    ArXiv)        IR eval)  NLP eval)                        │
+└──────────────────────────────┬──────────────────────────────┘
+                                │
+                                ▼
+                          Discord Bot
+                    (Approve / Edit / Skip)
+                                │
+                                ▼
+                       LinkedIn REST API
+                          (/rest/posts)
+```
 
 ## 🛠️ Tech Stack
 
@@ -54,6 +77,8 @@ LinkedIn REST API
 | Scheduling | APScheduler | Daily 9AM trigger |
 
 ## 📁 Project Structure
+
+```
 postpilot/
 ├── agents/
 │   ├── research_agent.py      # Searches 50+ AI sources
@@ -72,19 +97,21 @@ postpilot/
 │   ├── observability.py       # Pipeline tracking + metrics
 │   └── evaluation.py          # IR + NLP evaluation metrics
 ├── pipeline/
-│   └── graph.py               # LangGraph StateGraph
+│   ├── graph.py                # LangGraph StateGraph
+│   └── state.py                 # PostState TypedDict (shared state schema)
 ├── api/
-│   ├── main.py                # FastAPI application
-│   ├── models.py              # Pydantic models
-│   └── database.py            # Supabase connection
+│   ├── main.py                 # FastAPI application
+│   ├── models.py                # Pydantic models
+│   └── database.py              # Supabase connection
 ├── frontend/
-│   ├── dashboard.html         # Self-contained review dashboard
-│   └── serve.py               # Local dev server
-├── scheduler.py               # Daily scheduler + entry point
+│   ├── dashboard.html          # Self-contained review dashboard
+│   └── serve.py                  # Local dev server
+├── scheduler.py                 # Daily scheduler + entry point
 ├── requirements.txt
-├── Procfile                   # Railway deployment
-├── runtime.txt                # Python version
-└── .env                       # Your secrets (never commit)
+├── Procfile                      # Railway deployment
+├── runtime.txt                   # Python version
+└── .env                          # Your secrets (never commit)
+```
 
 ## 🚀 Quick Start
 
