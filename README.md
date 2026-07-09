@@ -4,25 +4,7 @@
 > writes a LinkedIn post in your voice, and publishes it after your one-tap Discord approval.
 > Built with LangGraph, FastAPI, Groq, and LangSmith.
 
-## 📸 Screenshots
-
-### Review — Approve, Edit, or Skip Posts
-![Review Tab](docs/screenshots/review-tab.png)
-
-### Custom Topic Research
-![Custom Topic](docs/screenshots/custom-topic.png)
-
-### Pipeline Status & Manual Trigger
-![Pipeline Tab](docs/screenshots/pipeline-tab.png)
-
-### Settings — LLM Providers & LinkedIn Connection
-![Settings Tab](docs/screenshots/settings-tab.png)
-
-### History — Post Performance Tracking
-![History Tab](docs/screenshots/history-tab.png)
-
-### Metrics — IR & NLP Evaluation
-![Metrics Tab](docs/screenshots/metrics-tab.png)
+![Pipeline](docs/pipeline.png)
 
 ## ✨ What It Does
 
@@ -35,28 +17,23 @@ Every day at 9AM PostPilot:
 6. **Posts** to LinkedIn via official REST API after your approval
 
 ## 🏗️ Architecture
-
-```
-                          Scheduler (9AM)
-                                │
-                                ▼
-┌───────────────────────────────────────────────────────────┐
-│                     LangGraph Pipeline                     │
-│                                                             │
-│   Research ──► Filter ──► Writer ──► Image ──► Review Node │
-│    Agent        Agent      Agent      Agent                │
-│   (Tavily +     (Groq +    (Groq +   (Pexels)               │
-│    ArXiv)        IR eval)  NLP eval)                        │
-└──────────────────────────────┬──────────────────────────────┘
-                                │
-                                ▼
-                          Discord Bot
-                    (Approve / Edit / Skip)
-                                │
-                                ▼
-                       LinkedIn REST API
-                          (/rest/posts)
-```
+Scheduler (9AM)
+│
+▼
+┌─────────────────────────────────────────────────────┐
+│                  LangGraph Pipeline                  │
+│                                                     │
+│  Research ──► Filter ──► Writer ──► Image ──► Review│
+│  Agent        Agent      Agent      Agent     Node  │
+│  (Tavily +    (Groq +    (Groq +    (Pexels)  │    │
+│   ArXiv)       IR eval)   NLP eval)            │    │
+└────────────────────────────────────────────────┼────┘
+│
+Discord Bot
+(Approve/Edit/Skip)
+│
+LinkedIn REST API
+(/rest/posts 202604)
 
 ## 🛠️ Tech Stack
 
@@ -77,8 +54,6 @@ Every day at 9AM PostPilot:
 | Scheduling | APScheduler | Daily 9AM trigger |
 
 ## 📁 Project Structure
-
-```
 postpilot/
 ├── agents/
 │   ├── research_agent.py      # Searches 50+ AI sources
@@ -97,21 +72,19 @@ postpilot/
 │   ├── observability.py       # Pipeline tracking + metrics
 │   └── evaluation.py          # IR + NLP evaluation metrics
 ├── pipeline/
-│   ├── graph.py                # LangGraph StateGraph
-│   └── state.py                 # PostState TypedDict (shared state schema)
+│   └── graph.py               # LangGraph StateGraph
 ├── api/
-│   ├── main.py                 # FastAPI application
-│   ├── models.py                # Pydantic models
-│   └── database.py              # Supabase connection
+│   ├── main.py                # FastAPI application
+│   ├── models.py              # Pydantic models
+│   └── database.py            # Supabase connection
 ├── frontend/
-│   ├── dashboard.html          # Self-contained review dashboard
-│   └── serve.py                  # Local dev server
-├── scheduler.py                 # Daily scheduler + entry point
+│   ├── dashboard.html         # Self-contained review dashboard
+│   └── serve.py               # Local dev server
+├── scheduler.py               # Daily scheduler + entry point
 ├── requirements.txt
-├── Procfile                      # Railway deployment
-├── runtime.txt                   # Python version
-└── .env                          # Your secrets (never commit)
-```
+├── Procfile                   # Railway deployment
+├── runtime.txt                # Python version
+└── .env                       # Your secrets (never commit)
 
 ## 🚀 Quick Start
 
@@ -149,7 +122,7 @@ pip install -r requirements.txt
 | LinkedIn App | linkedin.com/developers | Free |
 | LangSmith | smith.langchain.com | Free tier |
 
-Optional LLM providers (fallbacks):
+Optional LLM Providers (fallbacks):
 
 | Service | Where to Get | Notes |
 |---------|--------------|-------|
@@ -283,8 +256,6 @@ create table if not exists llm_metrics (
 );
 ```
 
-> 💡 For a public/self-hosted deployment, also consider enabling Row Level Security (RLS) on these tables — see Supabase's Security Advisor recommendations after setup.
-
 ### 5. Set Up Discord Bot
 
 1. Go to discord.com/developers/applications
@@ -292,19 +263,19 @@ create table if not exists llm_metrics (
 3. Bot tab → Reset Token → copy token
 4. Enable "Message Content Intent"
 5. OAuth2 → URL Generator:
-   - Scopes: `bot` + `applications.commands`
-   - Permissions: Send Messages, Attach Files, Embed Links
+   Scopes: bot + applications.commands
+   Permissions: Send Messages, Attach Files, Embed Links
 6. Copy URL → invite bot to your server
-7. Right click your `#post-reviews` channel → Copy Channel ID
+7. Right click your #post-reviews channel → Copy Channel ID
 
 ### 6. Set Up LinkedIn
 
 1. Go to linkedin.com/developers → New App
 2. Products tab → Request "Share on LinkedIn"
-3. Auth tab → Add redirect URL: `http://localhost:8000/callback`
-4. Start FastAPI: `uvicorn api.main:app --reload --port 8000`
-5. Open: `http://localhost:8000/linkedin/login`
-6. Authorize → copy token to `.env`
+3. Auth tab → Add redirect URL: http://localhost:8000/callback
+4. Start FastAPI: uvicorn api.main:app --reload --port 8000
+5. Open: http://localhost:8000/linkedin/login
+6. Authorize → copy token to .env
 
 ### 7. Run PostPilot
 
@@ -325,7 +296,7 @@ From the dashboard you can:
 - **Custom tab** — write a post with your own topic/content
 - **Review tab** — approve, edit, or skip pending posts
 - **History tab** — view all past posts and their status
-- **Metrics tab** — monitor pipeline performance, agent evaluation scores (IR metrics, NLP metrics), and LLM usage
+- **Metrics tab** — monitor pipeline performance and LLM usage
 - **Settings tab** — configure posting preferences
 
 #### Optional: Scheduled Daily Posts
@@ -345,10 +316,7 @@ python scheduler.py --test
 ## 🔄 Switching LLM Providers
 
 PostPilot uses a multi-provider fallback system. Providers are tried in order:
-
-```
 Groq (primary) → Gemini (fallback 1) → OpenRouter (fallback 2)
-```
 
 ### Using Only Groq (Default)
 
@@ -385,7 +353,7 @@ if os.getenv("OPENAI_API_KEY") and not self.provider:
     print("[INFO] LLMClient: Using OpenAI GPT-4o")
 ```
 
-And add an `_openai_generate` method:
+And add `_openai_generate` method:
 
 ```python
 async def _openai_generate(self, system_prompt: str, user_prompt: str) -> str:
@@ -424,7 +392,7 @@ if os.getenv("ANTHROPIC_API_KEY") and not self.provider:
     print("[INFO] LLMClient: Using Anthropic Claude")
 ```
 
-And add an `_anthropic_generate` method:
+And add `_anthropic_generate` method:
 
 ```python
 async def _anthropic_generate(self, system_prompt: str, user_prompt: str) -> str:
@@ -450,11 +418,11 @@ Change the model in `_openrouter_generate`:
 
 ```python
 # Free models you can use:
-"meta-llama/llama-3.3-70b-instruct:free"    # Default
-"google/gemini-2.0-flash-exp:free"          # Gemini via OpenRouter
+"meta-llama/llama-3.3-70b-instruct:free"  # Default
+"google/gemini-2.0-flash-exp:free"         # Gemini via OpenRouter
 "microsoft/phi-4-reasoning:free"            # Microsoft Phi-4
-"qwen/qwen3-235b-a22b:free"                 # Qwen 235B
-"deepseek/deepseek-r1:free"                 # DeepSeek R1
+"qwen/qwen3-235b-a22b:free"               # Qwen 235B
+"deepseek/deepseek-r1:free"               # DeepSeek R1
 ```
 
 ## 📊 Evaluation Metrics
@@ -495,26 +463,132 @@ git push origin main
 # → Deploy
 ```
 
-### AWS + Docker
+### AWS + Docker (How This Was Actually Deployed)
 
-```bash
-# Build Docker image
-docker build -t postpilot .
+PostPilot was deployed to a single AWS EC2 instance running Docker Compose. Below is the actual architecture used, the reasoning behind it, and the two Dockerfile changes required to get a clean build.
 
-# Run locally
-docker-compose up
+#### Architecture
 
-# Deploy to EC2
-# See docs/aws-deployment.md for full guide
+```
+Internet
+   │
+   ▼
+Internet Gateway
+   │
+   ▼
+Public Subnet (10.0.0.0/24) ── single AZ
+   │
+   ▼
+EC2 instance (t3.small, Elastic IP attached)
+   │
+   ├── Docker container: api        (FastAPI, port 8000)
+   ├── Docker container: scheduler  (APScheduler daily job)
+   └── Docker container: dashboard  (static frontend, port 3000)
+   │
+   ▼
+Supabase (managed Postgres, external to AWS)
 ```
 
-> ⚠️ **Before deploying publicly:** PostPilot ships with no authentication and permissive CORS by default (`allow_origins=["*"]` in `api/main.py`). This is fine for local/personal use, but if you deploy it to a public URL, anyone who finds that URL can trigger pipeline runs, read/write your Settings (including API keys), and approve/skip posts. Add an API key check or IP allowlist before deploying somewhere public-facing.
+#### Why a single public subnet, and no private subnet for a database
+
+Normally a production VPC separates a **public subnet** (internet-facing app servers) from a **private subnet** (database, with no direct internet route), so the database is never exposed publicly. That pattern needs a NAT Gateway so the private subnet can still reach the internet for updates/API calls, which adds real cost (~$32/month) and complexity.
+
+PostPilot doesn't need that here because **the database isn't self-hosted on AWS at all** — it uses **Supabase**, a managed Postgres service reached over the internet via its REST API, secured with a key rather than network isolation. There's no RDS instance, no private subnet, and therefore no NAT Gateway to pay for. A single public subnet is enough to host the one EC2 instance running all three containers.
+
+If this were re-architected to self-host Postgres on AWS (e.g. via RDS) instead of Supabase, the private-subnet + NAT Gateway pattern would become necessary, since the database should never be directly internet-facing.
+
+#### Why no load balancer
+
+A load balancer (AWS ALB/ELB) distributes traffic across **multiple** instances/containers and handles health-based failover. This deployment intentionally runs a **single EC2 instance** with a **single copy** of each container — there's nothing to balance traffic across, so an ALB would add cost and complexity with no benefit at this scale. The Elastic IP alone gives it a stable, permanent address.
+
+**How to add a load balancer later, if this needs to scale:**
+1. Launch 2+ EC2 instances (or move to ECS/Fargate so Docker containers run without managing EC2 directly) across **multiple Availability Zones** — this requires adding a second subnet in a different AZ, since ALBs require at least two AZs.
+2. Create a **Target Group** pointing at the `api` container's port 8000 on each instance, with a health check on `/api/health`.
+3. Create an **Application Load Balancer**, spanning both public subnets, forwarding traffic to the target group.
+4. Point your domain's DNS at the ALB instead of the Elastic IP directly.
+5. Optionally add an **Auto Scaling Group** so instance count scales with load automatically instead of being fixed.
+6. The `dashboard` container's hardcoded `CONFIG.API_URL` would need to point at the ALB's DNS name (or a domain), not a single instance's IP, since requests may land on any instance behind the balancer.
+
+#### Dockerfile changes made during deployment
+
+The original `Dockerfile` caused two build failures on EC2 that required fixes:
+
+**1. Added `curl`, required by the Compose healthcheck**
+
+`docker-compose.yml` runs `curl -f http://localhost:8000/api/health` as the `api` service's healthcheck, but the base `Dockerfile` never installed `curl` — so the healthcheck always failed, which blocked `scheduler` from starting (it depends on `api` being marked healthy).
+
+```dockerfile
+# Before
+RUN apt-get update && apt-get install -y gcc && rm -rf /var/lib/apt/lists/*
+
+# After
+RUN apt-get update && apt-get install -y gcc curl && rm -rf /var/lib/apt/lists/*
+```
+
+**2. Forced CPU-only PyTorch, to avoid running out of disk space**
+
+`bert-score` (used for NLP evaluation metrics) pulls in PyTorch as a dependency. By default, pip installs the full CUDA/cuDNN-enabled build of PyTorch (~5GB), even though this EC2 instance has no GPU and never uses CUDA. Building all three services (`api`, `scheduler`, `dashboard`) from the same image multiplied that cost and exhausted the EBS volume mid-build (`no space left on device`).
+
+```dockerfile
+# Added, immediately before installing requirements.txt
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
+RUN pip install --no-cache-dir -r requirements.txt
+```
+
+Installing the CPU-only wheel first means pip sees `torch` already satisfied when `bert-score` requests it later, so it skips the CUDA build entirely — dropping the per-image size from several GB down to a few hundred MB.
+
+#### EC2 setup summary
+
+- **VPC**: custom VPC, one public subnet, one Internet Gateway, no NAT Gateway
+- **Security Group**: inbound 22 (SSH, restricted to admin IP), 8000 (API), 3000 (dashboard), 80/443 (reserved for future HTTPS)
+- **Instance**: `t3.micro`, Ubuntu 24.04 LTS, EBS volume resized up from the default 20GB after the disk-space build failure documented below
+- **Elastic IP**: attached so the public address survives instance reboots
+- **Deployment**: `docker compose up -d --build`, all three services managed by Compose with `restart: unless-stopped`
+
+#### 📸 Deployment Proof
+
+| | |
+|---|---|
+| ![EC2 instance running](docs/screenshots/deployment/ec2-instance-summary.png) | **EC2 instance running** — `postpilot-server` in `Running` state, Elastic IP `100.60.111.36` attached, showing its VPC and public subnet ID. |
+| ![VPC resource map](docs/screenshots/deployment/vpc-resource-map.png) | **VPC resource map** — `postpilot-vpc` with one public subnet, two route tables, and an attached Internet Gateway. |
+| ![Route table internet route](docs/screenshots/deployment/route-table-routes.png) | **Route table** — the public subnet's route table with an active `0.0.0.0/0 → igw` route, confirming internet access. |
+| ![Docker Compose build](docs/screenshots/deployment/docker-compose-build.png) | **Docker Compose build** — all three services (`api`, `scheduler`, `dashboard`) building and exporting successfully on the EC2 instance. |
+| ![API health check](docs/screenshots/deployment/api-health-check.png) | **API health check** — `GET /api/health` returning `{"status": "ok", "version": "1.0.0"}` from the public IP over port 8000. |
+| ![Dashboard with generated post](docs/screenshots/deployment/dashboard-generated-post.png) | **Dashboard, end-to-end** — the pipeline's actual output: a research-backed LinkedIn post drafted, scored, and ready for Approve/Edit/Skip, served from the public dashboard on port 3000. |
+
+#### Making code changes and redeploying
+
+Once deployed, updating the running app after a code change follows this loop:
+
+**On your local machine** — commit and push the change:
+```bash
+git add .
+git commit -m "Describe what changed"
+git push origin main
+```
+
+**On the EC2 instance** — pull the change and rebuild:
+```bash
+ssh -i "path/to/your-key.pem" ubuntu@<ELASTIC_IP>
+cd ~/PostPilot
+git pull origin main
+docker compose up -d --build
+```
+
+`docker compose up -d --build` rebuilds only the images whose underlying files changed (Docker layer caching skips unchanged steps), then recreates and restarts just those containers — the others keep running unaffected.
+
+If you only changed `frontend/dashboard.html` (no Python dependency changes), you can rebuild just that one service faster:
+```bash
+docker compose up -d --build dashboard
+```
+
+If a change doesn't seem to take effect after rebuilding, it's usually the browser serving a cached copy of `dashboard.html` — hard refresh (`Ctrl+Shift+R`) or open in a private/incognito window to confirm.
 
 ## 🔍 Observability
 
-- **LangSmith**: Full distributed tracing at smith.langchain.com
-- **Supabase**: Pipeline runs, agent metrics, LLM call history
-- **Dashboard**: http://localhost:3000/dashboard.html
+* **LangSmith**: Full distributed tracing at smith.langchain.com
+* **Supabase**: Pipeline runs, agent metrics, LLM call history
+* **Dashboard**: http://localhost:3000/dashboard.html
 
 ## 🔧 Customizing PostPilot
 
@@ -534,7 +608,12 @@ self.groq_model = "llama-3.3-70b-versatile"  # ← change this
 
 ### Changing the Post Style or Tone
 
-Edit `agents/writer_agent.py`. The system prompt that defines how posts are written is in the `generate()` method — look for the `system_prompt` variable and modify the tone, format, word count, emoji usage, hashtag rules, etc.
+Edit `agents/writer_agent.py`. The system prompt that defines how posts are written is in the `generate()` method:
+
+```python
+# Look for the system_prompt variable — modify the tone, format,
+# word count, emoji usage, hashtag rules, etc.
+```
 
 ### Changing Research Sources
 
@@ -570,9 +649,8 @@ Edit `tools/discord_bot.py` for button behavior (approve/edit/skip logic) and `t
 ### Adding a New Agent to the Pipeline
 
 1. Create a new file in `agents/` (e.g., `agents/my_agent.py`)
-2. Add any new state keys your agent reads or writes to the `PostState` TypedDict in `pipeline/state.py` — **keys not declared here will be silently dropped by LangGraph between nodes**
-3. Add a new node function in `pipeline/graph.py`
-4. Wire it into the `StateGraph` by adding an edge from the preceding node to your new node
+2. Add a new node function in `pipeline/graph.py`
+3. Wire it into the `StateGraph` by adding an edge from the preceding node to your new node
 
 ### Disabling Features
 
@@ -591,9 +669,11 @@ MIT License — see [LICENSE](LICENSE) file
 
 ## 👤 Built By
 
-**Sai Jawalkar** — AI Engineer building LangGraph agents and multi-agent systems
+Sai Jawalkar — AI Engineer building LangGraph agents and multi-agent systems
 
-- LinkedIn: [linkedin.com/in/sai-jawalkar-974901321](https://linkedin.com/in/sai-jawalkar-974901321)
-- GitHub: github.com/SaiJ45
+* LinkedIn: [linkedin.com/in/sai-jawalkar-974901321](https://linkedin.com/in/sai-jawalkar-974901321)
+* GitHub: github.com/yourusername
 
+---
 
+PostPilot posts daily about AI. This README was written by a human.
